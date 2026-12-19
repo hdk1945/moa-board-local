@@ -106,7 +106,7 @@
   - `owner`는 비워 두면 로그인한 본인 id가 들어간다. 보드를 지우면 카드도 같이 지워진다
 - [x] 로그인 켜기: 이메일·비밀번호 공급자는 처음부터 켜져 있었다 (Aside로 대시보드에서 확인)
 - [x] Site URL `https://moa-board.hooya1987.workers.dev`, Redirect URL `https://moa-board.hooya1987.workers.dev/**` 저장 (Aside로 대시보드에서 저장 후 새로고침해 확인. MCP에는 로그인 설정 도구가 없다)
-- [ ] **[사용자]** 「Confirm email」(가입 후 메일 링크를 눌러야 로그인됨)이 **켜져 있다**. 그대로 둘지 정한다. 켜 두면 Supabase 기본 메일은 시간당 보낼 수 있는 수가 적어서, 수업에서 여러 명이 동시에 가입하면 메일이 늦거나 안 올 수 있다. 끄려면 대시보드 Authentication → Sign In / Providers → Email → Confirm email (https://supabase.com/dashboard/project/dakrbjmdfoseywpyfryu/auth/providers)
+- [x] **[사용자]** 「Confirm email」(가입 후 메일 링크를 눌러야 로그인됨)은 **켜 둔다** (사용자 결정). Supabase 기본 메일은 시간당 보낼 수 있는 수가 적어서, 수업에서 여러 명이 동시에 가입하면 메일이 늦거나 안 올 수 있다. 2-3에서 가입 후 「메일을 확인해 주세요」 안내가 필요하다
 - [x] 사진용 Storage 버킷 `card-images` 만들기 (공개 읽기)
 - [x] `cards` 테이블에 Realtime 켜기 (`supabase_realtime`에 추가)
 - [x] 적용한 SQL을 레포에 남겼다: `supabase/migrations/20261219052630_moa_board_init.sql`, `supabase/migrations/20261219052648_revoke_rls_auto_enable_execute.sql` (Supabase 쪽 마이그레이션 기록과 버전이 같다)
