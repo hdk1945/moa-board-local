@@ -89,8 +89,14 @@
 
 ### 2-1. Supabase 준비
 
-- [ ] **[사용자]** supabase.com 가입 (GitHub 계정으로 가입 가능)
-- [ ] **[사용자]** 새 프로젝트 만들기: 이름 `moa-board`, 지역 Northeast Asia (Seoul), DB 비밀번호는 직접 정해서 따로 보관 (Claude에게 알려 주지 않는다)
+- [x] **[사용자]** supabase.com 가입·로그인 (Aside에서 GitHub `hdk1945` 계정으로)
+- [x] 조직 만들기: `hdk1945's Org`, 무료(Free $0/월) 플랜
+- [x] 새 프로젝트 만들기: 이름 `moa-board`, 지역 Northeast Asia (Seoul) `ap-northeast-2`, 상태 Healthy
+  - 프로젝트 주소: `https://dakrbjmdfoseywpyfryu.supabase.co` (프로젝트 id `dakrbjmdfoseywpyfryu`)
+  - 대시보드: https://supabase.com/dashboard/project/dakrbjmdfoseywpyfryu
+  - 데이터 접근: Data API 켬, 새 테이블 API 접근 자동 허용 켬, **새 테이블 RLS 자동 적용 켬**
+  - DB 비밀번호: 화면의 「Generate a password」로 자동 생성. Claude는 값을 읽거나 저장하지 않았다. 이 앱은 DB 비밀번호를 쓰지 않으며, 필요하면 대시보드 Settings → Database에서 다시 정할 수 있다
+- [ ] (선택) **[사용자]** Supabase 플러그인 설치: 설치하면 Claude가 테이블·RLS를 대시보드 화면 대신 도구로 다룬다. 설치하지 않으면 Aside로 대시보드 SQL Editor를 쓴다
 - [ ] 테이블 만들기: `boards`(id, owner, title, description, created_at), `cards`(id, board_id, author_name, content, color, image_url, created_at)
 - [ ] 로그인 켜기: Authentication → 이메일·비밀번호
 - [ ] 로그인 설정의 Site URL과 Redirect URL에 1단계 배포 주소(https://moa-board.hooya1987.workers.dev) 넣기
