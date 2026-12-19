@@ -97,25 +97,43 @@
   - 데이터 접근: Data API 켬, 새 테이블 API 접근 자동 허용 켬, **새 테이블 RLS 자동 적용 켬**
   - DB 비밀번호: 화면의 「Generate a password」로 자동 생성. Claude는 값을 읽거나 저장하지 않았다. 이 앱은 DB 비밀번호를 쓰지 않으며, 필요하면 대시보드 Settings → Database에서 다시 정할 수 있다
 - [x] **[사용자]** Supabase 플러그인 설치: claude.ai 계정에 공식 `supabase` 플러그인이 켜짐 (사용자 결정: 플러그인으로 진행)
-- [ ] 플러그인 불러오기: 이미 열려 있던 세션에는 도구가 잡히지 않는다. **새 세션**에서 불러와야 한다
-- [ ] **[사용자]** Supabase MCP 연결 허락: 새 세션에서 처음 도구를 쓸 때 뜨는 Supabase 허락 화면에서 「Authorize」
-- [ ] 테이블 만들기: `boards`(id, owner, title, description, created_at), `cards`(id, board_id, author_name, content, color, image_url, created_at)
-- [ ] 로그인 켜기: Authentication → 이메일·비밀번호
-- [ ] 로그인 설정의 Site URL과 Redirect URL에 1단계 배포 주소(https://moa-board.hooya1987.workers.dev) 넣기
-- [ ] 사진용 Storage 버킷 만들기 (공개 읽기)
-- [ ] `cards` 테이블에 Realtime 켜기
+- [x] 플러그인 불러오기: 새 세션에서 `plugin:supabase:supabase` 서버가 잡혔다
+- [x] **[사용자]** Supabase MCP 연결 허락: `/mcp` → `plugin:supabase:supabase` → 인증 → 「Authorize」 (끝남)
+- [x] 테이블 만들기: `boards`(id, owner, title, description, created_at), `cards`(id, board_id, author_name, content, color, image_url, created_at)
+  - 글자 수 제한: 보드 제목 1~100자, 설명 500자 이하, 작성자 이름 1~20자, 카드 내용 1~1000자 (`board.html` 입력칸과 같음)
+  - `color`는 `butter`·`peach`·`mint`·`sky`·`lilac`·`paper`만 받는다 (`app.js`의 `CARD_COLORS`)
+  - `image_url`은 이 프로젝트 `card-images` 버킷 주소만 받는다
+  - `owner`는 비워 두면 로그인한 본인 id가 들어간다. 보드를 지우면 카드도 같이 지워진다
+- [x] 로그인 켜기: 이메일·비밀번호 공급자는 처음부터 켜져 있었다 (Aside로 대시보드에서 확인)
+- [x] Site URL `https://moa-board.hooya1987.workers.dev`, Redirect URL `https://moa-board.hooya1987.workers.dev/**` 저장 (Aside로 대시보드에서 저장 후 새로고침해 확인. MCP에는 로그인 설정 도구가 없다)
+- [ ] **[사용자]** 「Confirm email」(가입 후 메일 링크를 눌러야 로그인됨)이 **켜져 있다**. 그대로 둘지 정한다. 켜 두면 Supabase 기본 메일은 시간당 보낼 수 있는 수가 적어서, 수업에서 여러 명이 동시에 가입하면 메일이 늦거나 안 올 수 있다. 끄려면 대시보드 Authentication → Sign In / Providers → Email → Confirm email (https://supabase.com/dashboard/project/dakrbjmdfoseywpyfryu/auth/providers)
+- [x] 사진용 Storage 버킷 `card-images` 만들기 (공개 읽기)
+- [x] `cards` 테이블에 Realtime 켜기 (`supabase_realtime`에 추가)
+- [x] 적용한 SQL을 레포에 남겼다: `supabase/migrations/20261219052630_moa_board_init.sql`, `supabase/migrations/20261219052648_revoke_rls_auto_enable_execute.sql` (Supabase 쪽 마이그레이션 기록과 버전이 같다)
 
 ### 2-2. 권한 규칙 (RLS, 가장 중요)
 
 브라우저에 들어가는 공개 키(anon key)는 누구나 볼 수 있다. 그래서 "누가 무엇을 할 수 있나"를 서버 규칙(RLS)으로 막아야 한다. 이게 빠지면 아무나 모든 보드를 읽고 지울 수 있다.
 
-- [ ] `boards`, `cards` 두 테이블 모두 RLS를 켰다
-- [ ] 보드 만들기: 로그인한 사람만, `owner`는 본인으로만
-- [ ] 보드 읽기: 보드 id(링크)를 아는 사람 누구나
-- [ ] 카드 붙이기: 가입 없이 누구나
-- [ ] 카드 지우기: 그 보드 주인만
-- [ ] 비밀 키(service_role key)는 코드와 레포 어디에도 넣지 않았다. 브라우저에는 공개 키(anon key)만 넣는다
-- [ ] 사진 버킷: 파일 크기 제한(예: 2MB)과 이미지 형식만 허용
+- [x] `boards`, `cards` 두 테이블 모두 RLS를 켰다
+- [x] 보드 만들기: 로그인한 사람만, `owner`는 본인으로만
+- [x] 보드 읽기: 누구나
+- [x] 카드 읽기·붙이기: 가입 없이 누구나
+- [x] 카드 지우기: 그 보드 주인만
+- [x] 보드·카드 고치기(update)와 보드 지우기: 정책이 없어 아무도 못 한다 (앱에 없는 기능)
+- [x] 테이블 권한도 필요한 것만 남겼다 (`anon`: 읽기·카드 붙이기, `authenticated`: 여기에 보드 만들기·카드 지우기 추가)
+- [x] 비밀 키(service_role key)는 코드와 레포 어디에도 넣지 않았다 (2-1·2-2에서는 키를 쓰지 않음, 레포 검색 결과 없음). 2-3에서 브라우저에는 공개 키(anon/publishable)만 넣는다
+- [x] 사진 버킷: 2MB 제한, 이미지 형식만(`jpeg`·`png`·`webp`·`gif`). 올리기만 누구나 가능하고, 목록 보기·덮어쓰기·지우기는 아무도 못 한다
+- [x] RLS 실제 동작 시험 (역할을 바꿔 가며 SQL로 시험, 끝에 전부 되돌려 DB에 남은 것 없음): 16개 모두 기대대로
+  - 막힘: 손님 보드 만들기, 남을 주인으로 보드 만들기, 보드 고치기, 잘못된 색, 다른 주소 사진, 없는 보드에 카드, 손님 카드 지우기·고치기, 다른 버킷에 사진 올리기
+  - 됨: 로그인 사용자 보드 만들기, 손님 보드 읽기, 손님 카드 붙이기, 손님 사진 올리기
+  - 주인 아닌 사람 카드 지우기 0건, 주인 카드 지우기 1건, 손님 사진 목록 보기 0건
+- [x] 보안 점검(advisors): 처음 2건 경고(Supabase가 만든 `rls_auto_enable` 함수를 브라우저 API로 부를 수 있음) → 실행 권한을 빼서 0건. RLS 자동 적용은 계속 동작함을 확인
+- [x] 성능 점검(advisors): "아직 안 쓴 인덱스" 안내 2건뿐 (새로 만든 목록용 인덱스라 정상)
+- 알아 둘 한계
+  - "보드 읽기: 누구나"라서, 공개 키로 API를 직접 부르면 **모든 보드 목록**(제목·설명)을 볼 수 있다. 링크를 아는 사람만 보게 하려면 보드 읽기를 id로 한 개씩만 주는 함수로 바꿔야 한다
+  - 카드와 사진 올리기를 가입 없이 열어 두었으므로, 마음먹은 사람은 아무 보드에 카드·사진을 계속 올릴 수 있다 (사진은 2MB·이미지만). 수업용이면 그대로 두고, 문제가 생기면 보드 주인이 카드를 지운다
+  - 카드를 지워도 Storage의 사진 파일은 남는다
 
 ### 2-3. 앱 코드 바꾸기
 
