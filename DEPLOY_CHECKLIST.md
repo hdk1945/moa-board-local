@@ -1,0 +1,144 @@
+# 모아보드 배포 체크리스트
+
+목표: 보드 주인이 링크를 나눠 주면, 다른 사람이 자기 폰이나 PC에서 그 링크를 열어 같은 보드에 카드를 붙이고 서로의 카드를 본다.
+
+수업 방식으로 배포한다.
+
+| 할 일 | 쓰는 것 |
+|---|---|
+| 코드 보관 | GitHub (`hdk1945/moa-board-local`) |
+| 사이트 배포 | Cloudflare Workers (정적 파일 배포, 계정 `Hooya1987@naver.com's Account`) |
+| 데이터 저장 | Supabase |
+
+표시: `[x]` 끝남 · `[ ]` 남음 · **[사용자]** 사용자가 직접 해야 하는 일
+
+## 먼저 알아 둘 것: 지금 상태로는 "같이 쓰기"가 안 된다
+
+지금 모아보드는 계정, 보드, 카드를 모두 **그 사람의 브라우저(localStorage)** 에 저장한다(`app.js`의 `readList`·`writeList`).
+
+| 배포만 했을 때 | 결과 |
+|---|---|
+| 내가 보드를 만들고 링크를 보낸다 | 받은 사람 브라우저에는 그 보드가 없어서 「보드를 찾을 수 없습니다」가 뜬다 |
+| 받은 사람이 카드를 붙인다 | 받은 사람 브라우저에만 저장되고, 나에게는 보이지 않는다 |
+| 실시간 반영(`storage` 이벤트) | 같은 브라우저의 다른 탭끼리만 된다 |
+
+그래서 두 단계로 나눈다.
+
+- **1단계: 화면 배포.** 링크로 앱이 열리게 한다. 데이터는 아직 각자 따로다.
+- **2단계: 데이터 공유.** 모두가 같은 Supabase를 쓰게 바꾼다. 이 단계가 끝나야 "링크로 같이 쓰기"가 된다.
+
+---
+
+## 0단계: 준비 (내 Mac)
+
+- [x] Homebrew 7.0.21
+- [x] git 2.54.0, 사용자 이름·이메일 설정
+- [x] gh 2.88.1, GitHub `hdk1945` 로그인, SSH 연결 확인
+- [x] Node.js v26.0.0 / npm 11.12.1
+- [x] wrangler 4.94.0, Cloudflare 로그인 (Workers 쓰기 권한 있음)
+- [x] 레포 push 시험(`git push --dry-run`) 통과
+- [x] 프로그램은 업데이트하지 않고 지금 버전으로 쓴다 (사용자 결정)
+
+---
+
+## 1단계: 화면 배포 (앱 코드 수정 없음)
+
+### 1-1. 올리기 전 확인
+
+- [ ] 로컬 서버에서 네 페이지(`index`·`login`·`dashboard`·`board`)가 모두 열린다
+- [ ] 브라우저 콘솔에 오류가 없다
+- [x] 파일 안의 링크가 상대 경로다 (`/`로 시작하는 링크 없음)
+- [ ] 비밀번호, 키, 개인 정보가 파일에 들어 있지 않다
+
+### 1-2. 배포 설정 파일 만들기
+
+- [ ] `wrangler.jsonc`: Worker 이름 `moa-board`, 정적 파일 폴더는 레포 루트(`.`)
+- [ ] `.assetsignore`: 사이트에 올리지 않을 파일 (`.git`, 문서 `*.md`, 설정 파일). wrangler는 `.git`을 기본으로 빼 주지 않는다
+- [ ] `wrangler deploy --dry-run`으로 올라갈 파일 목록을 확인한다 (html·css·js만)
+
+### 1-3. GitHub에 올리기
+
+- [ ] 설정 파일과 체크리스트를 커밋한다
+- [ ] `main`을 GitHub에 push한다
+
+### 1-4. Cloudflare에 배포
+
+- [ ] `wrangler deploy` 실행
+- [ ] 나온 주소(`https://moa-board.<계정 하위 도메인>.workers.dev`)를 기록한다
+
+### 1-5. 배포 후 확인 (Aside 브라우저)
+
+- [ ] 배포 주소에서 첫 화면이 열리고, 글꼴(Noto Sans KR)이 적용된다
+- [ ] 가입 → 로그인 → 보드 만들기 → 카드 붙이기 → 카드 지우기가 된다
+- [ ] `.git`, `README.md` 같은 파일이 주소로 열리지 않는다
+- [ ] **[사용자]** 휴대폰에서 같은 주소를 열어 화면이 깨지지 않는지 본다
+- [ ] 화면 맨 위 안내 「카드와 보드는 이 브라우저에만 저장됩니다」가 보인다. 1단계에서는 이 안내가 사실이다
+
+### 1-6. (선택) push하면 자동 배포
+
+수업 방식은 Claude가 `wrangler deploy`로 배포한다. push할 때마다 자동 배포하려면 Cloudflare 대시보드에서 GitHub 레포를 연결한다.
+
+- [ ] **[사용자]** Cloudflare 대시보드 → Workers & Pages → `moa-board` → Settings → Build → GitHub 레포 연결 (GitHub 앱 설치 허락은 사용자가 한다)
+
+---
+
+## 2단계: 데이터 공유 (Supabase, 앱 코드 수정 필요)
+
+### 2-1. Supabase 준비
+
+- [ ] **[사용자]** supabase.com 가입 (GitHub 계정으로 가입 가능)
+- [ ] **[사용자]** 새 프로젝트 만들기: 이름 `moa-board`, 지역 Northeast Asia (Seoul), DB 비밀번호는 직접 정해서 따로 보관 (Claude에게 알려 주지 않는다)
+- [ ] 테이블 만들기: `boards`(id, owner, title, description, created_at), `cards`(id, board_id, author_name, content, color, image_url, created_at)
+- [ ] 로그인 켜기: Authentication → 이메일·비밀번호
+- [ ] 로그인 설정의 Site URL과 Redirect URL에 1단계 배포 주소 넣기
+- [ ] 사진용 Storage 버킷 만들기 (공개 읽기)
+- [ ] `cards` 테이블에 Realtime 켜기
+
+### 2-2. 권한 규칙 (RLS, 가장 중요)
+
+브라우저에 들어가는 공개 키(anon key)는 누구나 볼 수 있다. 그래서 "누가 무엇을 할 수 있나"를 서버 규칙(RLS)으로 막아야 한다. 이게 빠지면 아무나 모든 보드를 읽고 지울 수 있다.
+
+- [ ] `boards`, `cards` 두 테이블 모두 RLS를 켰다
+- [ ] 보드 만들기: 로그인한 사람만, `owner`는 본인으로만
+- [ ] 보드 읽기: 보드 id(링크)를 아는 사람 누구나
+- [ ] 카드 붙이기: 가입 없이 누구나
+- [ ] 카드 지우기: 그 보드 주인만
+- [ ] 비밀 키(service_role key)는 코드와 레포 어디에도 넣지 않았다. 브라우저에는 공개 키(anon key)만 넣는다
+- [ ] 사진 버킷: 파일 크기 제한(예: 2MB)과 이미지 형식만 허용
+
+### 2-3. 앱 코드 바꾸기
+
+`app.js`의 함수 이름은 그대로 두고, 안쪽만 localStorage 대신 Supabase를 부르게 바꾼다.
+
+| 지금 (`app.js` / 페이지) | 바뀔 내용 |
+|---|---|
+| `signUp` · `signIn` · `signOut` · `currentUser`: 비밀번호 해시를 localStorage에 저장 | Supabase 로그인 사용. 비밀번호를 앱이 직접 다루지 않음 |
+| `createBoard` · `getBoard` · `listMyBoards` | `boards` 테이블에 저장·조회 |
+| `addCard` · `listCards` · `deleteCard` | `cards` 테이블에 저장·조회. 삭제 권한은 RLS로 막음 |
+| 사진: `canvas.toDataURL`로 글자로 바꿔 카드에 통째로 저장(`board.html`) | Storage에 올리고 카드에는 주소만 저장 |
+| 실시간: `window.addEventListener("storage", …)` (`board.html`) | Supabase Realtime 구독 → 다른 사람 화면에도 바로 반영 |
+| 함수가 바로 값을 돌려줌 | 서버를 부르므로 `async`/`await`. 각 페이지에서 부르는 곳에 `await` 추가 |
+| 맨 위 안내 「이 브라우저에만 저장됩니다」(`showSetupNotice`) | 사실이 아니게 되므로 빼거나 문구를 바꿈 |
+
+- [ ] 위 표대로 코드 수정
+- [ ] 로컬에서 동작 확인
+- [ ] 커밋·push 후 `wrangler deploy`
+
+### 2-4. 2단계 배포 후 확인 (두 사람으로)
+
+- [ ] A가 PC에서 가입 → 보드 만들기 → 링크 복사
+- [ ] **[사용자]** B 역할: 휴대폰에서 링크를 열면 같은 보드가 보인다
+- [ ] **[사용자]** B가 가입 없이 카드를 붙이면, A 화면에 새로고침 없이 나타난다
+- [ ] 사진 카드가 양쪽에서 보인다
+- [ ] B는 카드를 지울 수 없고, A(보드 주인)는 지울 수 있다
+- [ ] 로그인하지 않은 사람은 대시보드(`dashboard.html`)에 들어가지 못한다
+- [ ] 없는 보드 id로 열면 「보드를 찾을 수 없습니다」가 나온다
+- [ ] 시크릿 창에서도 같은 보드가 보인다 (브라우저 저장이 아니라는 확인)
+
+---
+
+## 공통: 배포 뒤 운영
+
+- [ ] 레포 README의 "내 컴퓨터에서 열기"·"알아 둘 한계"를 실제 상태에 맞게 고친다
+- [ ] Cloudflare Workers·Supabase 무료 플랜 한도를 확인한다 (요청 수, DB 용량, 사진 저장 용량)
+- [ ] 고칠 때마다 커밋 → push → `wrangler deploy` (자동 배포를 연결했다면 push만)

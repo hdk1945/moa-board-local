@@ -1,0 +1,8 @@
+{
+  // Cloudflare Workers 배포 설정: 이 폴더의 HTML·CSS·JS를 정적 사이트로 올린다
+  "name": "moa-board",
+  "compatibility_date": "2026-12-19",
+  "assets": {
+    "directory": "."
+  }
+}
