@@ -45,34 +45,37 @@
 
 ### 1-1. 올리기 전 확인
 
-- [ ] 로컬 서버에서 네 페이지(`index`·`login`·`dashboard`·`board`)가 모두 열린다
-- [ ] 브라우저 콘솔에 오류가 없다
+- [x] 로컬 서버에서 네 페이지(`index`·`login`·`dashboard`·`board`)가 모두 열린다 (`dashboard`는 로그인 전이라 `login`으로 넘어감: 원래 동작)
+- [x] 브라우저 콘솔에 오류가 없다 (0건)
 - [x] 파일 안의 링크가 상대 경로다 (`/`로 시작하는 링크 없음)
-- [ ] 비밀번호, 키, 개인 정보가 파일에 들어 있지 않다
+- [x] 비밀번호, 키, 개인 정보가 파일에 들어 있지 않다 (키·토큰·이메일 패턴 검색 결과 없음)
 
 ### 1-2. 배포 설정 파일 만들기
 
-- [ ] `wrangler.jsonc`: Worker 이름 `moa-board`, 정적 파일 폴더는 레포 루트(`.`)
-- [ ] `.assetsignore`: 사이트에 올리지 않을 파일 (`.git`, 문서 `*.md`, 설정 파일). wrangler는 `.git`을 기본으로 빼 주지 않는다
-- [ ] `wrangler deploy --dry-run`으로 올라갈 파일 목록을 확인한다 (html·css·js만)
+- [x] `wrangler.jsonc`: Worker 이름 `moa-board`, 정적 파일 폴더는 레포 루트(`.`)
+- [x] `.assetsignore`: 사이트에 올리지 않을 파일 (`.git`, `.wrangler`, `.DS_Store`, `*.md`, `wrangler.jsonc`). wrangler는 `.git`을 기본으로 빼 주지 않는다
+- [x] `wrangler deploy --dry-run` 오류 없음. dry-run의 "Read 59 files"는 무시 목록을 적용하기 전 숫자라서, 실제로 올라간 파일은 1-4에서 확인했다
 
 ### 1-3. GitHub에 올리기
 
-- [ ] 설정 파일과 체크리스트를 커밋한다
-- [ ] `main`을 GitHub에 push한다
+- [x] 설정 파일과 체크리스트를 커밋했다 (`2b2af7a`)
+- [x] `main`을 GitHub에 push했다 (`hdk1945/moa-board-local`)
 
 ### 1-4. Cloudflare에 배포
 
-- [ ] `wrangler deploy` 실행
-- [ ] 나온 주소(`https://moa-board.<계정 하위 도메인>.workers.dev`)를 기록한다
+- [x] `wrangler deploy` 실행: 6개 파일만 올라감 (`index`·`login`·`dashboard`·`board` html, `app.js`, `style.css`)
+- [x] 배포 주소: **https://moa-board.hooya1987.workers.dev** (버전 `0b3808e9-2936-4b22-91f6-1fe0f189e575`)
 
 ### 1-5. 배포 후 확인 (Aside 브라우저)
 
-- [ ] 배포 주소에서 첫 화면이 열리고, 글꼴(Noto Sans KR)이 적용된다
-- [ ] 가입 → 로그인 → 보드 만들기 → 카드 붙이기 → 카드 지우기가 된다
-- [ ] `.git`, `README.md` 같은 파일이 주소로 열리지 않는다
-- [ ] **[사용자]** 휴대폰에서 같은 주소를 열어 화면이 깨지지 않는지 본다
-- [ ] 화면 맨 위 안내 「카드와 보드는 이 브라우저에만 저장됩니다」가 보인다. 1단계에서는 이 안내가 사실이다
+- [x] 배포 주소에서 첫 화면이 열리고, 글꼴(Noto Sans KR)이 적용된다. 콘솔 오류 0건
+- [x] 없는 보드(`board.html?id=none`)는 「보드를 찾을 수 없습니다」가 나온다
+- [x] Cloudflare는 `login.html` 같은 주소를 `.html` 없는 `/login`으로 넘겨 준다. 앱 안 링크와 복사한 링크 모두 정상으로 열린다
+- [x] `.git/HEAD`, `.git/config`, `README.md`, `DEPLOY_CHECKLIST.md`, `wrangler.jsonc`, `.assetsignore`는 주소로 열면 404
+- [x] 가입 → 보드 만들기 → 사진 카드 붙이기 → 카드 지우기: **로컬(127.0.0.1)** 에서 확인했다. 배포본과 같은 파일이다. 시험 데이터는 지웠다
+- [ ] **[사용자]** 배포 주소에서 직접 가입 → 보드 만들기 → 카드 붙이기를 해 본다. Claude는 배포 사이트에 비밀번호를 넣어 가입하지 않는다. 회원가입 화면을 Aside에 열어 두었다
+- [ ] **[사용자]** 휴대폰에서 https://moa-board.hooya1987.workers.dev 를 열어 화면이 깨지지 않는지 본다
+- [x] 화면 맨 위 안내 「카드와 보드는 이 브라우저에만 저장됩니다」가 보인다. 1단계에서는 이 안내가 사실이다
 
 ### 1-6. (선택) push하면 자동 배포
 
@@ -90,7 +93,7 @@
 - [ ] **[사용자]** 새 프로젝트 만들기: 이름 `moa-board`, 지역 Northeast Asia (Seoul), DB 비밀번호는 직접 정해서 따로 보관 (Claude에게 알려 주지 않는다)
 - [ ] 테이블 만들기: `boards`(id, owner, title, description, created_at), `cards`(id, board_id, author_name, content, color, image_url, created_at)
 - [ ] 로그인 켜기: Authentication → 이메일·비밀번호
-- [ ] 로그인 설정의 Site URL과 Redirect URL에 1단계 배포 주소 넣기
+- [ ] 로그인 설정의 Site URL과 Redirect URL에 1단계 배포 주소(https://moa-board.hooya1987.workers.dev) 넣기
 - [ ] 사진용 Storage 버킷 만들기 (공개 읽기)
 - [ ] `cards` 테이블에 Realtime 켜기
 
