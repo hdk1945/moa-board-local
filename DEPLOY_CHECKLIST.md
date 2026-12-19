@@ -96,7 +96,9 @@
   - 대시보드: https://supabase.com/dashboard/project/dakrbjmdfoseywpyfryu
   - 데이터 접근: Data API 켬, 새 테이블 API 접근 자동 허용 켬, **새 테이블 RLS 자동 적용 켬**
   - DB 비밀번호: 화면의 「Generate a password」로 자동 생성. Claude는 값을 읽거나 저장하지 않았다. 이 앱은 DB 비밀번호를 쓰지 않으며, 필요하면 대시보드 Settings → Database에서 다시 정할 수 있다
-- [ ] (선택) **[사용자]** Supabase 플러그인 설치: 설치하면 Claude가 테이블·RLS를 대시보드 화면 대신 도구로 다룬다. 설치하지 않으면 Aside로 대시보드 SQL Editor를 쓴다
+- [x] **[사용자]** Supabase 플러그인 설치: claude.ai 계정에 공식 `supabase` 플러그인이 켜짐 (사용자 결정: 플러그인으로 진행)
+- [ ] 플러그인 불러오기: 이미 열려 있던 세션에는 도구가 잡히지 않는다. **새 세션**에서 불러와야 한다
+- [ ] **[사용자]** Supabase MCP 연결 허락: 새 세션에서 처음 도구를 쓸 때 뜨는 Supabase 허락 화면에서 「Authorize」
 - [ ] 테이블 만들기: `boards`(id, owner, title, description, created_at), `cards`(id, board_id, author_name, content, color, image_url, created_at)
 - [ ] 로그인 켜기: Authentication → 이메일·비밀번호
 - [ ] 로그인 설정의 Site URL과 Redirect URL에 1단계 배포 주소(https://moa-board.hooya1987.workers.dev) 넣기
