@@ -106,7 +106,11 @@
   - `owner`는 비워 두면 로그인한 본인 id가 들어간다. 보드를 지우면 카드도 같이 지워진다
 - [x] 로그인 켜기: 이메일·비밀번호 공급자는 처음부터 켜져 있었다 (Aside로 대시보드에서 확인)
 - [x] Site URL `https://moa-board.hooya1987.workers.dev`, Redirect URL `https://moa-board.hooya1987.workers.dev/**` 저장 (Aside로 대시보드에서 저장 후 새로고침해 확인. MCP에는 로그인 설정 도구가 없다)
-- [x] **[사용자]** 「Confirm email」(가입 후 메일 링크를 눌러야 로그인됨)은 **켜 둔다** (사용자 결정). Supabase 기본 메일은 시간당 보낼 수 있는 수가 적어서, 수업에서 여러 명이 동시에 가입하면 메일이 늦거나 안 올 수 있다. 2-3에서 가입 후 「메일을 확인해 주세요」 안내가 필요하다
+- [x] **[사용자]** 「Confirm email」은 **끈다** (사용자 결정, Aside로 대시보드에서 끄고 새로고침해 확인). 가입하면 바로 로그인된다
+  - 처음에는 켜 두었으나, `aaa@naver.com` 가입이 `email_address_invalid`로 실패했다 (Supabase 로그 확인, 계정은 안 만들어짐)
+  - Supabase 기본 메일 서버는 **조직 멤버 주소로만** 메일을 보낸다 (그 밖의 주소는 `email_address_not_authorized`). 그래서 켜 두면 다른 사람은 가입할 수 없다
+  - 대신 가짜 주소로도 가입할 수 있다. 메일 확인이 필요해지면 메일 서비스(SMTP)를 연결하고 다시 켠다
+  - `aaa@` 같은 시험용으로 보이는 주소는 Supabase가 여전히 거절할 수 있다. 앱은 「쓸 수 없는 이메일 주소입니다」로 안내한다
 - [x] 사진용 Storage 버킷 `card-images` 만들기 (공개 읽기)
 - [x] `cards` 테이블에 Realtime 켜기 (`supabase_realtime`에 추가)
 - [x] 적용한 SQL을 레포에 남겼다: `supabase/migrations/20261219052630_moa_board_init.sql`, `supabase/migrations/20261219052648_revoke_rls_auto_enable_execute.sql` (Supabase 쪽 마이그레이션 기록과 버전이 같다)
@@ -152,7 +156,7 @@
 - [x] 위 표대로 코드 수정 (함수 이름은 그대로, 안쪽만 Supabase로)
   - `supabase-js@2.49.4`를 unpkg에서 버전 고정 + 무결성 해시(SRI)로 불러온다 (네 페이지 모두)
   - `app.js`에 프로젝트 주소와 **publishable key(공개 키)** 만 넣었다. 비밀 키는 없다
-  - 가입하면 「가입 확인 메일을 보냈습니다」 안내가 나온다 (Confirm email 켜 둠). 메일 링크를 누르면 `dashboard.html`로 돌아온다
+  - 가입하면 바로 로그인되어 대시보드로 간다. 메일 확인을 다시 켜면 「가입 확인 메일을 보냈습니다」 안내가 나오도록 코드는 남겨 두었다
   - 사진은 긴 변 800px JPEG로 줄여 `card-images/<보드 id>/<새 id>.jpg`에 올리고 카드에는 주소만 저장한다
   - 보드 화면 위 표시가 「이 브라우저에만 저장됨」 → 「실시간 반영 중」으로 바뀌었다. 맨 위 저장 위치 안내는 뺐다
 - [x] 로컬(127.0.0.1)에서 동작 확인 (Aside, SQL로 만든 시험 보드 사용 → 확인 뒤 보드·카드·시험 계정·사진 파일 모두 지움)

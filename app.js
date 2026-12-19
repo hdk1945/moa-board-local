@@ -43,6 +43,7 @@ function fail(error, fallback) {
     [/invalid login credentials/i, "이메일 또는 비밀번호가 맞지 않습니다."],
     [/email not confirmed/i, "가입 확인 메일의 링크를 먼저 눌러 주세요."],
     [/already registered/i, "이미 가입된 이메일입니다. 로그인 탭에서 들어오세요."],
+    [/email address .* is invalid/i, "쓸 수 없는 이메일 주소입니다. 실제로 쓰는 이메일을 넣어 주세요."],
     [/password should be at least/i, "비밀번호를 6자 이상으로 정해 주세요."],
     [/rate limit/i, "요청이 너무 많습니다. 잠시 뒤에 다시 해 주세요."],
     [/failed to fetch|network/i, "인터넷 연결을 확인해 주세요."],
